@@ -1876,33 +1876,51 @@
   // ---------- بخش اثبات‌ها و آزمایشگاه ----------
   $("proofs-btn").onclick = () => openList("proof");
   $("lab-btn").onclick = () => openList("lab");
+  $("anim-list-btn").onclick = () => openList("anim");
 
   $("list-modal").addEventListener("click", (e) => {
     if (e.target === e.currentTarget || e.target.hasAttribute("data-close")) hide($("list-modal"));
   });
 
   function openList(kind) {
-    $("list-title").textContent = kind === "proof" ? "📜 اثبات فرمول‌ها" : "🧪 آزمایشگاه — تست فرمول‌ها";
-    $("list-sub").textContent = kind === "proof"
-      ? "روی هر فرمول کلیک کن تا اثباتش را قدم‌به‌قدم ببینی"
-      : "روی هر فرمول کلیک کن، عدد وارد کن و جواب خودت را بسنج";
+    const titles = {
+      proof: "🧾 اثبات فرمول‌ها",
+      lab: "🧪 آزمایشگاه و تست فرمول‌ها",
+      anim: "🎞️ انیمیشن فرمول‌ها",
+    };
+    const subs = {
+      proof: "هر جا فرمولی با راه حل کامل و «چرا؟» ببینی اینجاست",
+      lab: "هر جا فرمولی تست عددی دارد را ببین و حساب کن",
+      anim: "فرمول‌هایی که انیمیشن مرحله‌ای و «چرا؟» دارند را اینجا ببین",
+    };
+    $("list-title").textContent = titles[kind] || titles.proof;
+    $("list-sub").textContent = subs[kind] || subs.proof;
     const ul = $("list-items");
     ul.innerHTML = "";
     const items = state.formulas
-      .filter((f) => (kind === "proof" ? String(f.proof || "").trim() : f.test_type && TESTS[f.test_type]))
+      .filter((f) => {
+        if (kind === "proof") return String(f.proof || "").trim();
+        if (kind === "anim") return !!animFor(f);
+        return f.test_type && TESTS[f.test_type];
+      })
       .filter((f) => state.teacher || f.status === "confirmed");
     if (!items.length) {
-      ul.innerHTML = `<li style="justify-content:center;color:var(--muted)">هنوز چیزی ثبت نشده ${kind === "proof" ? "— از پنل مدیر می‌توانید اثبات اضافه کنید" : ""}</li>`;
+      const empty = kind === "proof"
+        ? "(به معلم بگو برای فرمول‌ها اثبات بنویسد)"
+        : kind === "anim"
+          ? "(برای این فرمول‌ها انیمیشنی ثبت نشده)"
+          : "";
+      ul.innerHTML = `<li style="justify-content:center;color:var(--muted)">هنوز موردی ثبت نشده ${empty}</li>`;
     }
     for (const f of items) {
       const cls = state.classes.find((c) => Number(c.id) === Number(f.class_id));
       const pending = f.status !== "confirmed";
       const li = document.createElement("li");
       li.className = "list-row";
-      // برچسب کلاس
+      // نشان کلاس
       const badge = document.createElement("span");
       badge.className = "badge";
-      badge.textContent = (cls ? cls.name : "") + (pending ? " · در انتظار" : "");
+      badge.textContent = (cls ? cls.name : "") + (pending ? " ⏳ در انتظار" : "");
       if (cls) badge.style.color = classColor(cls.id);
       // وسط: فرمول رندرشده + توضیح
       const main = document.createElement("div");
@@ -1915,27 +1933,31 @@
       sub.className = "row-sub";
       if (kind === "proof") {
         const n = String(f.proof || "").split("\n").map((s) => s.trim()).filter(Boolean).length;
-        sub.textContent = `📜 اثبات ${n} مرحله‌ای — برای دیدن قدم‌به‌قدم کلیک کن`;
+        sub.textContent = `🧾 اثبات ${n} مرحله‌ای • کلیک کن ببینی چرا درسته`;
+      } else if (kind === "anim") {
+        const a = animFor(f);
+        const n = (a && a.steps ? a.steps.length : 0);
+        sub.textContent = `🎞️ انیمیشن ${n} مرحله‌ای • مرحله‌به‌مرحله ببین چرا درسته`;
       } else {
         const t = TESTS[f.test_type];
-        sub.textContent = `🧪 ${t.label} — عدد وارد کن و جواب خودت را بررسی کن`;
+        sub.textContent = `🧪 ${t.label} • تست بگیر و جواب خودت رو چک کن`;
       }
       main.append(fm, sub);
-      // دکمه سمت
+      // فلش باز
       const go = document.createElement("span");
       go.className = "row-go";
-      go.textContent = "باز کن ▸";
+      go.textContent = "باز کن ←";
       li.append(badge, main, go);
       li.onclick = () => {
         hide($("list-modal"));
         if (kind === "proof") openProof(f);
+        else if (kind === "anim") openAnim(f);
         else openTest(f);
       };
       ul.appendChild(li);
     }
     show($("list-modal"));
   }
-
   // ---------- شهاب‌سنگ‌های تصادفی ----------
   setInterval(() => {
     if (document.hidden) return;
