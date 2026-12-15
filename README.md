@@ -56,3 +56,4 @@ math-galaxy/
     ├── styles.css           # تم فضایی + شیشه‌ای
     └── app.js               # کهکشان کانواسی + منطق پنل
 ```
+Deployment: GitHub Pages (via workflow) + Render (render.yaml) + Neon (DATABASE_URL).
