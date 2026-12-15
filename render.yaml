@@ -1,0 +1,23 @@
+# Render Blueprint — بک‌اند کهکشان ریاضی
+# با اتصال ریپوی گیت‌هاب به Render، این فایل خوانده می‌شود.
+services:
+  - type: web
+    name: math-galaxy-api
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: JWT_SECRET
+        generateValue: true
+      - key: TEACHER_PIN
+        value: "1234"
+      - key: FRONTEND_ORIGIN
+        value: "https://behrad1392-1010.github.io"
+      # دیتابیس Neon: بعد از ساخت پروژه در Neon، این خط را با sync: true متصل کنید
+      # یا در پنل Render مقدار DATABASE_URL را دستی وارد کنید
+      - key: DATABASE_URL
+        sync: false

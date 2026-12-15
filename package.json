@@ -1,0 +1,20 @@
+{
+  "name": "math-galaxy",
+  "version": "1.0.0",
+  "private": true,
+  "description": "کهکشان ریاضی — سایت کلاس‌ها و فرمول‌های تأییدشده مدرسه",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node backend/server.js"
+  },
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "jsonwebtoken": "^9.0.2",
+    "pg": "^8.23.1"
+  }
+}

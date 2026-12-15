@@ -1,0 +1,185 @@
+// db.js — دیتابیس دوحالتی:
+//   • محلی: SQLite (بدون DATABASE_URL)
+//   • Render + Neon: PostgreSQL (با DATABASE_URL)
+require("dotenv").config();
+const fs = require("fs");
+const path = require("path");
+
+// ---------- اسکیماها ----------
+const SQLITE_SCHEMA = `
+  PRAGMA journal_mode = WAL;
+  PRAGMA foreign_keys = ON;
+
+  CREATE TABLE IF NOT EXISTS math_classes (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    name        TEXT NOT NULL,
+    description TEXT NOT NULL DEFAULT '',
+    active      INTEGER NOT NULL DEFAULT 1,
+    created_at  TEXT NOT NULL
+  );
+
+  CREATE TABLE IF NOT EXISTS formulas (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    class_id    INTEGER NOT NULL REFERENCES math_classes(id) ON DELETE CASCADE,
+    formula     TEXT NOT NULL,
+    explanation TEXT NOT NULL DEFAULT '',
+    proof       TEXT NOT NULL DEFAULT '',
+    test_type   TEXT NOT NULL DEFAULT '',
+    status      TEXT NOT NULL DEFAULT 'pending',
+    created_at  TEXT NOT NULL
+  );
+
+  CREATE INDEX IF NOT EXISTS idx_classes_active ON math_classes(active);
+  CREATE INDEX IF NOT EXISTS idx_formulas_class ON formulas(class_id);
+  CREATE INDEX IF NOT EXISTS idx_formulas_status ON formulas(status);
+`;
+
+const PG_SCHEMA = `
+  CREATE TABLE IF NOT EXISTS math_classes (
+    id          SERIAL PRIMARY KEY,
+    name        TEXT NOT NULL,
+    description TEXT NOT NULL DEFAULT '',
+    active      INTEGER NOT NULL DEFAULT 1,
+    created_at  TEXT NOT NULL
+  );
+
+  CREATE TABLE IF NOT EXISTS formulas (
+    id          SERIAL PRIMARY KEY,
+    class_id    INTEGER NOT NULL REFERENCES math_classes(id) ON DELETE CASCADE,
+    formula     TEXT NOT NULL,
+    explanation TEXT NOT NULL DEFAULT '',
+    proof       TEXT NOT NULL DEFAULT '',
+    test_type   TEXT NOT NULL DEFAULT '',
+    status      TEXT NOT NULL DEFAULT 'pending',
+    created_at  TEXT NOT NULL
+  );
+
+  CREATE INDEX IF NOT EXISTS idx_classes_active ON math_classes(active);
+  CREATE INDEX IF NOT EXISTS idx_formulas_class ON formulas(class_id);
+  CREATE INDEX IF NOT EXISTS idx_formulas_status ON formulas(status);
+`;
+
+// ---------- ساخت لایه دیتابیس ----------
+let db;
+let pgPool = null;
+
+function toPg(sql) {
+  // تبدیل placeholderهای ? به $1, $2, ... (به ترتیب ظاهر شدن)
+  let i = 0;
+  return sql.replace(/\?/g, () => `$${++i}`);
+}
+
+if (process.env.DATABASE_URL) {
+  // ===== PostgreSQL (Neon روی Render) =====
+  const { Pool } = require("pg");
+  pgPool = new Pool({
+    connectionString: process.env.DATABASE_URL,
+    ssl: { rejectUnauthorized: false },
+  });
+  db = {
+    get: async (sql, params = []) => {
+      const r = await pgPool.query(toPg(sql), params);
+      return r.rows[0] || null;
+    },
+    all: async (sql, params = []) => (await pgPool.query(toPg(sql), params)).rows,
+    run: async (sql, params = []) => {
+      let q = toPg(sql);
+      const isInsert = /^\s*INSERT/i.test(sql) && !/\bRETURNING\b/i.test(sql);
+      if (isInsert) q += " RETURNING id";
+      const r = await pgPool.query(q, params);
+      return {
+        lastInsertRowid: isInsert ? Number(r.rows[0]?.id) : 0,
+        changes: r.rowCount,
+      };
+    },
+    exec: async (sql) => pgPool.query(sql),
+  };
+} else {
+  // ===== SQLite محلی =====
+  const dataDir = path.join(__dirname, "data");
+  fs.mkdirSync(dataDir, { recursive: true });
+  const sqliteDb = new (require("node:sqlite").DatabaseSync)(path.join(dataDir, "math-galaxy.sqlite"));
+  sqliteDb.exec("PRAGMA foreign_keys = ON;");
+  sqliteDb.exec(SQLITE_SCHEMA);
+  db = {
+    get: async (sql, params = []) => sqliteDb.prepare(sql).get(...params) || null,
+    all: async (sql, params = []) => sqliteDb.prepare(sql).all(...params),
+    run: async (sql, params = []) => {
+      const result = sqliteDb.prepare(sql).run(...params);
+      return { lastInsertRowid: Number(result.lastInsertRowid), changes: result.changes };
+    },
+    exec: async (sql) => sqliteDb.exec(sql),
+  };
+}
+
+async function initDb() {
+  if (pgPool) {
+    await pgPool.query(PG_SCHEMA);
+    // مهاجرت: ستون‌های اثبات و نوع تست
+    for (const column of ["proof", "test_type"]) {
+      await pgPool.query(`ALTER TABLE formulas ADD COLUMN IF NOT EXISTS ${column} TEXT NOT NULL DEFAULT ''`);
+    }
+  } else {
+    await db.all("SELECT 1 AS ok");
+    for (const column of ["proof", "test_type"]) {
+      try {
+        await db.exec(`ALTER TABLE formulas ADD COLUMN ${column} TEXT NOT NULL DEFAULT ''`);
+      } catch (err) {
+        if (!/duplicate column/i.test(String(err.message))) throw err;
+      }
+    }
+  }
+
+  // ⚠️ داده نمونه برای اولین اجرا — برای استفاده واقعی این بخش را حذف کنید
+  const count = await db.get("SELECT COUNT(*) AS n FROM math_classes");
+  if (Number(count.n) === 0) {
+    const now = new Date().toISOString();
+    // [نام, توضیح, [[فرمول, توضیح, اثبات (هر خط یک مرحله), نوع تست], ...]]
+    const demo = [
+      ["هندسه", "مساحت، محیط و اشکال", [
+        ["A = \\pi r^2", "مساحت دایره با شعاع r",
+          "شعاع r را از مرکز تا لبه در نظر بگیر\nدایره را به حلقه‌های نازک تقسیم کن\nاین حلقه‌ها را باز کن تا مثلثی با قاعده 2πr و ارتفاع r شود\nمساحت = ½ × 2πr × r = πr²",
+          "circle-area"],
+        ["C = 2\\pi r", "محیط دایره",
+          "قطر دایره برابر d = 2r است\nمحیط دایره = π × d\nپس C = 2 × π × r",
+          "circle-perf"],
+        ["V = \\frac{4}{3}\\pi r^3", "حجم کره با شعاع r",
+          "کره را به ورقه‌های نازک تقسیم کن\nهر ورقه تقریباً استوانه‌ای کوچک است\nجمع حجم ورقه‌ها از مرکز تا سطح = 4πr² در هر لایه\nنتیجه نهایی: V = ⁴⁄₃ πr³",
+          "sphere-volume"],
+      ]],
+      ["جبر", "هویت‌های جبری پایه هشتم", [
+        ["(a+b)^2 = a^2 + 2ab + b^2", "مجموع دو جمله به توان دو",
+          "هر جمله را دو بار بنویس: (a+b)(a+b)\nبا توزیع: a(a+b) + b(a+b)\nباز کن: a² + ab + ab + b²\nجمع کن: a² + 2ab + b²",
+          ""],
+        ["(a-b)(a+b) = a^2 - b^2", "تفاوت دو مربع",
+          "(a-b)(a+b) را باز کن\na(a+b) − b(a+b)\na² + ab − ab − b²\nجمله‌های ab حذف میشوند → a² − b²",
+          ""],
+      ]],
+      ["مثلث", "قضایای مثلث", [
+        ["a^2 + b^2 = c^2", "قضیه فیثاغورس برای مثلث قائم‌الزاویه",
+          "روی هر ضلع قائمه یک مربع بکش\nمساحت دو مربع کوچک را جمع کن\nمربع روی وتر دقیقاً همین مساحت را میگیرد\nپس a² + b² = c²",
+          "pythagoras"],
+        ["A = \\frac{1}{2}bh", "مساحت مثلث با قاعده و ارتفاع",
+          "از رأس مثلث عمود بر قاعده رسم کن (ارتفاع h)\nمثلث به دو مثلث قائم تقسیم میشود\nمجموع دو مستطیل ساخته‌شده = b × h\nمثلث نصف آن است: A = ½ × b × h",
+          "triangle-area"],
+        ["\\angle 1 + \\angle 2 = \\angle 3", "مجموع دو زاویه داخلی = زاویه خارجی مقابل (قضیه زاویه خارجی)",
+          "مثلثی بکش و یکی از ضلع‌ها را ادامه بده تا زاویه خارجی ۳ ساخته شود\nدو زاویه داخلیِ غیرمجاور (۱ و ۲) را علامت بزن\nزاویه ۱ و زاویه ۲ را روی زاویه ۳ منتقل کن\nمی‌بینی که دقیقاً جا می‌شوند: ∠1 + ∠2 = ∠3",
+          "ext-angle"],
+      ]],
+    ];
+    for (const [name, description, formulas] of demo) {
+      const r = await db.run(
+        "INSERT INTO math_classes (name, description, active, created_at) VALUES (?, ?, 1, ?)",
+        [name, description, now]
+      );
+      for (const [formula, explanation, proof, testType] of formulas) {
+        await db.run(
+          "INSERT INTO formulas (class_id, formula, explanation, proof, test_type, status, created_at) VALUES (?, ?, ?, ?, ?, 'confirmed', ?)",
+          [Number(r.lastInsertRowid), formula, explanation || "", proof || "", testType || "", now]
+        );
+      }
+    }
+  }
+}
+
+module.exports = { db, initDb, pgPool };

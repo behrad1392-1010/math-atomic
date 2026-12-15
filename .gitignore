@@ -1,0 +1,15 @@
+# محیط اجرا
+.env
+.env.*
+!.env.example
+
+# وابستگی‌ها
+node_modules/
+
+# دیتابیس محلی
+backend/data/
+
+# لاگ و سیستمی
+*.log
+.DS_Store
+Thumbs.db

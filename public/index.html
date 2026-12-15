@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>کهکشان ریاضی</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- ===== صف انتظار / لودینگ ===== -->
+  <div id="loading" class="loading">
+    <div class="math-symbols" aria-hidden="true">
+      <span style="--x:8%;--d:0s;--s:1.1">π</span>
+      <span style="--x:20%;--d:1.2s;--s:0.8">√</span>
+      <span style="--x:34%;--d:2.4s;--s:1.3">∑</span>
+      <span style="--x:47%;--d:0.6s;--s:0.9">∞</span>
+      <span style="--x:58%;--d:3s;--s:1.15">∫</span>
+      <span style="--x:70%;--d:1.8s;--s:0.85">Δ</span>
+      <span style="--x:82%;--d:2.1s;--s:1.25">θ</span>
+      <span style="--x:92%;--d:0.9s;--s:0.95">≈</span>
+      <span style="--x:14%;--d:3.4s;--s:1.05">±</span>
+      <span style="--x:41%;--d:2.7s;--s:1.2">÷</span>
+      <span style="--x:64%;--d:0.3s;--s:0.8">×</span>
+      <span style="--x:88%;--d:1.5s;--s:1.1">ƒ</span>
+      <span style="--x:27%;--d:4s;--s:0.9">∂</span>
+      <span style="--x:76%;--d:3.7s;--s:1">∀</span>
+    </div>
+    <div class="loader-core">
+      <svg viewBox="0 0 120 120" class="core-svg">
+        <circle cx="60" cy="60" r="52" class="ring ring-a" />
+        <circle cx="60" cy="60" r="40" class="ring ring-b" />
+        <polygon points="60,24 92,78 28,78" class="tri" />
+        <text x="60" y="70" class="pi">π</text>
+      </svg>
+    </div>
+    <h2 class="loading-title">کهکشان ریاضی</h2>
+    <div class="queue">
+      <div class="q-step" id="q0"><i class="q-dot"></i><b>اتصال به بک‌اند…</b></div>
+      <div class="q-step" id="q1"><i class="q-dot"></i><b>بارگذاری کلاس‌ها و فرمول‌ها…</b></div>
+      <div class="q-step" id="q2"><i class="q-dot"></i><b>چیدن ستاره‌ها در آسمان…</b></div>
+    </div>
+    <div class="q-bar"><div class="q-fill" id="q-fill"></div></div>
+    <p class="q-note" id="q-note">لطفاً صبر کنید، صف رو به پایانه…</p>
+    <button id="q-retry" class="primary hidden">🔄 تلاش دوباره</button>
+  </div>
+
+  <canvas id="galaxy"></canvas>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">✦</span>
+      <div>
+        <h1>کهکشان ریاضی</h1>
+        <p>هر ستاره، فرمولی که معلم تأیید کرده ✨</p>
+      </div>
+    </div>
+    <div class="tools">
+      <input id="search" type="search" placeholder="جستجو در فرمول‌ها…" autocomplete="off" />
+      <span id="search-count" class="count"></span>
+      <button id="proofs-btn" class="ghost">📜 اثبات‌ها</button>
+      <button id="lab-btn" class="ghost">🧪 آزمایشگاه</button>
+      <button id="admin-btn" class="ghost">🔑 پنل مدیر</button>
+    </div>
+  </header>
+
+  <nav id="chips" class="chips" aria-label="کلاس‌ها"></nav>
+
+  <div id="hint" class="hint"></div>
+
+  <!-- مودال فرمول -->
+  <div id="formula-modal" class="overlay hidden">
+    <div class="card glass">
+      <button class="close" data-close>&times;</button>
+      <span id="fm-class" class="badge"></span>
+      <div id="fm-formula" class="formula" dir="ltr"></div>
+      <p id="fm-explain" class="explain"></p>
+      <div class="fm-actions">
+        <button id="fm-anim" class="primary hidden">🎬 انیمیشن</button>
+        <button id="fm-proof" class="primary hidden">📜 مشاهده اثبات</button>
+        <button id="fm-test" class="primary hidden">🧪 تست فرمول</button>
+        <button id="fm-confirm" class="primary hidden">🌟 درخشان کن (تأیید)</button>
+        <button id="fm-edit" class="ghost hidden">✏️ ویرایش</button>
+        <button id="fm-delete" class="danger hidden">🗑 حذف</button>
+      </div>
+      <div id="fm-date" class="date"></div>
+    </div>
+  </div>
+
+  <!-- مودال انیمیشن آموزشی -->
+  <div id="anim-modal" class="overlay hidden">
+    <div class="card glass panel">
+      <button class="close" data-close>&times;</button>
+      <h2 class="modal-title">🎬 انیمیشن آموزشی</h2>
+      <span id="am-class" class="badge"></span>
+      <div id="am-formula" class="formula" dir="ltr"></div>
+      <div class="anim-stage">
+        <canvas id="am-canvas" width="640" height="360"></canvas>
+        <div id="am-caption" class="anim-caption"></div>
+      </div>
+      <div id="am-tracks" class="anim-tracks hidden">
+        <button data-track="steps" class="on">🎬 فرمول</button>
+        <button data-track="why">💡 چرا؟</button>
+      </div>
+      <div class="anim-controls">
+        <button id="am-restart" class="primary">⟲ از اول</button>
+        <button id="am-prev" class="ghost">⏮ قبلی</button>
+        <button id="am-play" class="primary">⏸ مکث</button>
+        <button id="am-next" class="ghost">بعدی ⏭</button>
+        <div id="am-dots" class="anim-dots"></div>
+      </div>
+      <div class="dim">مثل یک فیلم کوتاه جلو می‌رود — هر قدم یک تصویر از فرمول را می‌سازد</div>
+    </div>
+  </div>
+
+  <!-- مودال اثبات -->
+  <div id="proof-modal" class="overlay hidden">
+    <div class="card glass">
+      <button class="close" data-close>&times;</button>
+      <h2 class="modal-title">📜 اثبات فرمول</h2>
+      <span id="pm-class" class="badge"></span>
+      <div id="pm-formula" class="formula" dir="ltr"></div>
+      <ol id="pm-steps" class="proof-steps"></ol>
+    </div>
+  </div>
+
+  <!-- مودال تست فرمول -->
+  <div id="test-modal" class="overlay hidden">
+    <div class="card glass panel">
+      <button class="close" data-close>&times;</button>
+      <h2 class="modal-title">🧪 تست فرمول</h2>
+      <span id="tm-class" class="badge"></span>
+      <div id="tm-formula" class="formula" dir="ltr"></div>
+      <div id="tm-inputs" class="test-inputs"></div>
+      <button id="tm-run" class="primary">⚡ محاسبه کن</button>
+      <div id="tm-solution" class="solution hidden"></div>
+      <div id="tm-check" class="check-box hidden">
+        <p>جواب خودت را بنویس و ببین درست است یا نه:</p>
+        <div class="row">
+          <input id="tm-myanswer" type="number" step="any" placeholder="جواب من…" />
+          <button id="tm-verify" class="primary">✔ بررسی</button>
+        </div>
+        <p id="tm-verdict" class="verdict"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- مودال ویرایش فرمول (معلم) -->
+  <div id="edit-modal" class="overlay hidden">
+    <div class="card glass panel">
+      <button class="close" data-close>&times;</button>
+      <h2 class="modal-title">✏️ ویرایش فرمول</h2>
+      <textarea id="ed-formula" rows="2" placeholder="متن یا LaTeX فرمول"></textarea>
+      <textarea id="ed-explain" rows="2" placeholder="توضیح فارسی"></textarea>
+      <label class="field-label">اثبات (هر خط = یک مرحله)</label>
+      <textarea id="ed-proof" rows="4" placeholder="مثال:&#10;a² + b² = c²&#10;مساحت دو مربع کوچک برابر مساحت مربع بزرگ است"></textarea>
+      <label class="field-label">نوع تست</label>
+      <select id="ed-test"></select>
+      <button id="ed-save" class="primary">ذخیره تغییرات</button>
+    </div>
+  </div>
+
+  <!-- لیست اثبات‌ها / آزمایشگاه -->
+  <div id="list-modal" class="overlay hidden">
+    <div class="card glass panel">
+      <button class="close" data-close>&times;</button>
+      <h2 class="modal-title" id="list-title"></h2>
+      <p id="list-sub" class="list-sub"></p>
+      <ul id="list-items" class="list big-list"></ul>
+    </div>
+  </div>
+
+  <!-- مودال ورود -->
+  <div id="login-modal" class="overlay hidden">
+    <div class="card glass small-card">
+      <button class="close" data-close>&times;</button>
+      <h2>ورود مدیر 🚀</h2>
+      <p class="sub">کد ورود را وارد کنید تا ستاره‌ها را بسازید</p>
+      <input id="pin" type="password" inputmode="numeric" placeholder="کد PIN" />
+      <button id="login-go" class="primary">ورود</button>
+      <p id="login-err" class="err"></p>
+    </div>
+  </div>
+
+  <!-- پنل مدیر -->
+  <div id="admin-modal" class="overlay hidden">
+    <div class="card glass panel">
+      <button class="close" data-close>&times;</button>
+      <h2>پنل مدیر 🔭</h2>
+
+      <section>
+        <h3>🌌 کلاس جدید</h3>
+        <div class="row">
+          <input id="new-class-name" placeholder="نام کلاس (مثلاً هندسه)" />
+          <input id="new-class-desc" placeholder="توضیح (اختیاری)" />
+          <button id="add-class" class="primary">افزودن کلاس</button>
+        </div>
+      </section>
+
+      <section>
+        <h3>⭐ فرمول جدید</h3>
+        <div class="row">
+          <select id="new-f-class"></select>
+          <label class="check"><input id="new-f-confirmed" type="checkbox" /> همین الان تأیید شود</label>
+        </div>
+        <textarea id="new-f-formula" rows="2" placeholder="متن یا LaTeX فرمول (مثال: A = \pi r^2)"></textarea>
+        <textarea id="new-f-explain" rows="2" placeholder="توضیح فارسی (اختیاری)"></textarea>
+        <textarea id="new-f-proof" rows="3" placeholder="اثبات فرمول — هر خط یک مرحله (اختیاری)"></textarea>
+        <label class="field-label">نوع تست (برای بخش آزمایشگاه)</label>
+        <select id="new-f-test"></select>
+        <button id="add-formula" class="primary">ثبت فرمول</button>
+      </section>
+
+      <section>
+        <h3>⏳ در انتظار تأیید <span id="pending-count" class="pill">0</span></h3>
+        <ul id="pending-list" class="list"></ul>
+      </section>
+
+      <section>
+        <h3>🗂 کلاس‌ها</h3>
+        <ul id="manage-classes" class="list"></ul>
+      </section>
+
+      <button id="logout" class="ghost wide">خروج از پنل</button>
+    </div>
+  </div>
+
+  <!-- راهنمای شناور ستاره (hover) -->
+  <div id="star-tip" class="star-tip hidden"></div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <footer>طراحی و توسعه ✦ سایت ریاضی مدرسه</footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" defer></script>
+  <script src="app.js" defer></script>
+</body>
+</html>
