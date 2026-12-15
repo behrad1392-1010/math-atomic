@@ -18,7 +18,7 @@ router.get("/", optionalTeacher, async (req, res) => {
   try {
     const rows = req.teacher
       ? await db.all("SELECT * FROM math_classes ORDER BY id")
-      : await db.all("SELECT * FROM math_classes WHERE active ORDER BY id");
+      : await db.all("SELECT * FROM math_classes WHERE active = 1 ORDER BY id");
     res.json({ classes: rows.map(shape) });
   } catch (err) {
     console.error(err);
