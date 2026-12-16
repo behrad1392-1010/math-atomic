@@ -537,6 +537,8 @@ footer {
 }
 .anim-caption {
   text-align: center;
+  /* جهت متن بر اساس اولین حرف قوی خودش تعیین شود تا فرمول‌های لاتین وسط خط فارسی به‌هم نریزند */
+  unicode-bidi: plaintext;
   min-height: 30px;
   margin: 10px auto 0;
   font-size: 15px;
