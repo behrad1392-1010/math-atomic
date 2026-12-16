@@ -751,6 +751,11 @@ footer {
   background: rgba(0, 0, 0, 0.32);
   border: 1px solid rgba(255, 255, 255, 0.07);
   margin-bottom: 12px;
+  animation: qIn 0.35s ease;
+}
+@keyframes qIn {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: none; }
 }
 .quiz-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .quiz-opt {
@@ -758,22 +763,48 @@ footer {
   border-radius: 12px;
   font-size: 15px;
   text-align: center;
+  animation: optIn 0.4s ease backwards;
+}
+/* ورود پلکانی گزینه‌ها */
+.quiz-opt:nth-child(1) { animation-delay: 0.06s; }
+.quiz-opt:nth-child(2) { animation-delay: 0.14s; }
+.quiz-opt:nth-child(3) { animation-delay: 0.22s; }
+.quiz-opt:nth-child(4) { animation-delay: 0.3s; }
+@keyframes optIn {
+  from { opacity: 0; transform: translateY(14px) scale(0.96); }
+  to { opacity: 1; transform: none; }
 }
 .quiz-opt.ok {
   background: rgba(70, 220, 150, 0.22);
   border-color: rgba(70, 220, 150, 0.6);
   color: #b8ffdf;
   font-weight: 700;
+  animation: pop 0.4s ease;
+}
+@keyframes pop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.07); box-shadow: 0 0 22px rgba(70, 220, 150, 0.5); }
+  100% { transform: scale(1); }
 }
 .quiz-opt.no {
   background: rgba(255, 107, 129, 0.2);
   border-color: rgba(255, 107, 129, 0.55);
   color: #ffc2cb;
+  animation: shake 0.4s ease;
+}
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-7px); }
+  50% { transform: translateX(7px); }
+  75% { transform: translateX(-4px); }
 }
 .quiz-opt:disabled { pointer-events: none; opacity: 1; }
 .quiz-actions { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
-.quiz-final { text-align: center; line-height: 2.2; margin-top: 8px; }
+.quiz-final { text-align: center; line-height: 2.2; margin-top: 8px; animation: qIn 0.4s ease; }
+/* توضیح و دکمه بعدی هم با ظاهر شدن، انیمیشن بگیرند */
+#quiz-exp:not(.hidden) { animation: rise 0.3s ease; }
 #quiz-exp { min-height: 22px; }
+#quiz-next:not(.hidden) { animation: rise 0.35s ease; }
 
 /* ---------- ریسپانسیو ---------- */
 @media (max-width: 900px) {

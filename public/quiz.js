@@ -435,6 +435,11 @@
     $("quiz-best").textContent = `بهترین: ${fa(best())}`;
     $("quiz-bar").style.width = ((idx / order.length) * 100).toFixed(1) + "%";
     $("quiz-q").textContent = item.q;
+    // ری‌استارت انیمیشن ورود سؤال برای هر سؤال جدید
+    const qEl = $("quiz-q");
+    qEl.style.animation = "none";
+    void qEl.offsetWidth;
+    qEl.style.animation = "";
     const wrap = $("quiz-opts");
     wrap.innerHTML = "";
     item.o.forEach((text, i) => {
