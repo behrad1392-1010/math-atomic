@@ -570,6 +570,32 @@
     else show($("login-modal"));
   };
 
+  // ---------- منوی همبرگری موبایل ----------
+  const menuBtn = $("menu-btn");
+  const navMenu = $("nav-menu");
+  function closeMenu() {
+    navMenu.classList.remove("open");
+    menuBtn.setAttribute("aria-expanded", "false");
+    menuBtn.textContent = "☰";
+  }
+  menuBtn.onclick = (e) => {
+    e.stopPropagation();
+    const open = navMenu.classList.toggle("open");
+    menuBtn.setAttribute("aria-expanded", String(open));
+    menuBtn.textContent = open ? "✕" : "☰";
+  };
+  // با کلیک روی هر دکمه منو، منو بسته شود
+  navMenu.addEventListener("click", (e) => {
+    if (e.target.closest("button")) closeMenu();
+  });
+  // با کلیک بیرون منو یا Escape، بسته شود
+  document.addEventListener("click", (e) => {
+    if (!navMenu.contains(e.target) && e.target !== menuBtn) closeMenu();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") closeMenu();
+  });
+
   $("login-modal").addEventListener("click", (e) => {
     if (e.target === e.currentTarget || e.target.hasAttribute("data-close")) hide($("login-modal"));
   });

@@ -91,7 +91,9 @@ body {
 
 .brand p { margin: 2px 0 0; color: var(--muted); font-size: 12.5px; }
 
-.tools { display: flex; align-items: center; gap: 9px; }
+.tools { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+.nav-menu { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+.menu-btn { display: none; }
 
 #search {
   width: 240px;
@@ -201,6 +203,13 @@ button.wide { width: 100%; margin-top: 14px; }
   backdrop-filter: blur(6px);
   padding: 18px;
 }
+.overlay:not(.hidden) {
+  animation: fadeIn 0.2s ease;
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
 .overlay.hidden { display: none; }
 
 .card {
@@ -211,6 +220,8 @@ button.wide { width: 100%; margin-top: 14px; }
   width: 100%;
   max-height: 86vh;
   overflow: auto;
+}
+.overlay:not(.hidden) .card {
   animation: rise 0.28s ease;
 }
 .glass {
@@ -561,7 +572,21 @@ footer {
 
 /* --- ردیفهای جدید لیست اثبات/آزمایشگاه --- */
 .list-sub { margin: -6px 0 14px; color: var(--muted); font-size: 0.9rem; line-height: 1.8; }
-.list-row { display: flex; align-items: center; gap: 12px; }
+.list-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  animation: rise 0.35s ease backwards;
+}
+.list-row:nth-child(1) { animation-delay: 0.03s; }
+.list-row:nth-child(2) { animation-delay: 0.07s; }
+.list-row:nth-child(3) { animation-delay: 0.11s; }
+.list-row:nth-child(4) { animation-delay: 0.15s; }
+.list-row:nth-child(5) { animation-delay: 0.19s; }
+.list-row:nth-child(6) { animation-delay: 0.23s; }
+.list-row:nth-child(7) { animation-delay: 0.27s; }
+.list-row:nth-child(8) { animation-delay: 0.31s; }
+.list-row:nth-child(n+9) { animation-delay: 0.35s; }
 .list-row .row-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
 .list-row .row-formula { direction: ltr; text-align: center; font-size: 1.15rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .list-row .row-formula .katex-display { margin: 0; }
@@ -813,6 +838,38 @@ footer {
   #search, #search:focus { width: 190px; }
   .card { padding: 20px; border-radius: 18px; }
   .panel { max-width: 100%; }
+  /* منوی همبرگری: همه دکمه‌ها به جز سرچ */
+  .menu-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    padding: 8px 13px;
+    order: 1;
+  }
+  .nav-menu {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    z-index: 10;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    padding: 12px 14px 16px;
+    background: #0a0c1e;
+    background: linear-gradient(180deg, #0d1030 0%, #0a0c1e 100%);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: 0 24px 50px rgba(0, 0, 0, 0.75);
+    display: none;
+    animation: dropIn 0.25s ease;
+  }
+  .nav-menu.open { display: flex; }
+  .nav-menu button { width: 100%; text-align: right; padding: 12px 14px; font-size: 14.5px; }
+  @keyframes dropIn {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: none; }
+  }
 }
 
 @media (max-width: 640px) {
@@ -821,8 +878,8 @@ footer {
   .brand-mark { font-size: 26px; }
   .brand h1 { font-size: 18px; }
   .brand p { font-size: 11px; }
-  .tools { width: 100%; justify-content: space-between; gap: 7px; }
-  #search, #search:focus { width: 100%; order: -1; padding: 9px 13px; }
+  .tools { width: 100%; flex-wrap: nowrap; justify-content: space-between; gap: 8px; }
+  #search, #search:focus { flex: 1; width: auto; min-width: 0; order: 0; padding: 9px 13px; }
   .count { display: none; }
   .tools button { padding: 8px 12px; font-size: 13px; }
   .chips, .hint { padding: 0 14px; }
