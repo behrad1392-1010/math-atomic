@@ -18,7 +18,7 @@ jobs:
   deploy:
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url || steps.deployment2.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -26,5 +26,17 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: public
+      # deploy-pages گاهی با خطای پرتابی «No artifacts named github-pages» شکست می‌خورد؛
+      # یک بار دوباره تلاش می‌کنیم تا نیاز به empty commit دستی نباشد.
       - id: deployment
         uses: actions/deploy-pages@v4
+        continue-on-error: true
+      - name: Wait for artifact sync
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 20
+      - id: deployment2
+        if: steps.deployment.outcome == 'failure'
+        uses: actions/deploy-pages@v4
+      - name: Fail if deployment kept failing
+        if: steps.deployment.outcome == 'failure' && steps.deployment2.outcome == 'failure'
+        run: exit 1
