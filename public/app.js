@@ -1000,6 +1000,8 @@
     amCtx.font = `${weight} ${size}px Vazirmatn, Tahoma, sans-serif`;
     amCtx.textAlign = align;
     amCtx.textBaseline = "middle";
+    // جهت متن: اگر حروف عربی/فارسی داشت راست‌به‌چپ، وگرنه (فرمول‌ها) چپ‌به‌راست
+    amCtx.direction = /[\u0621-\u064A\u066E-\u06D3]/.test(text) ? "rtl" : "ltr";
     amCtx.fillText(text, x, y);
     amCtx.restore();
   }
