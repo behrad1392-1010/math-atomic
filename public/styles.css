@@ -102,6 +102,9 @@ button.danger { background: rgba(255, 107, 129, 0.16); border-color: rgba(255, 1
 button.ghost { background: transparent; }
 button.wide { width: 100%; margin-top: 14px; }
 
+/* مخفی کردن سراسری (لودینگ، مودال‌ها، تست و…) */
+.hidden { display: none; }
+
 /* ---------- چیپ‌های کلاس ---------- */
 .chips {
   position: relative;
@@ -270,7 +273,7 @@ select option { background: #131735; }
   bottom: 26px;
   right: 50%;
   transform: translateX(50%);
-  z-index: 30;
+  z-index: 130;
   background: rgba(16, 20, 46, 0.95);
   border: 1px solid var(--line);
   border-radius: 999px;
@@ -662,6 +665,67 @@ footer {
   opacity: 0.9;
 }
 
+/* ---------- تست تیزهوشان ---------- */
+#quiz-modal { z-index: 120; } /* بالای صفحه لودینگ (z-index: 100) */
+
+.q-quiz-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  margin-top: 2px;
+}
+.q-hint { color: var(--muted); font-size: 13px; margin: 0; }
+
+.quiz-hud { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+.quiz-track {
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+  margin-bottom: 14px;
+}
+#quiz-bar {
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #3d6bff, #7b5cff);
+  transition: width 0.3s ease;
+}
+.quiz-q {
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 2.1;
+  padding: 15px 14px;
+  border-radius: 14px;
+  background: rgba(0, 0, 0, 0.32);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  margin-bottom: 12px;
+}
+.quiz-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.quiz-opt {
+  padding: 13px 12px;
+  border-radius: 12px;
+  font-size: 15px;
+  text-align: center;
+}
+.quiz-opt.ok {
+  background: rgba(70, 220, 150, 0.22);
+  border-color: rgba(70, 220, 150, 0.6);
+  color: #b8ffdf;
+  font-weight: 700;
+}
+.quiz-opt.no {
+  background: rgba(255, 107, 129, 0.2);
+  border-color: rgba(255, 107, 129, 0.55);
+  color: #ffc2cb;
+}
+.quiz-opt:disabled { pointer-events: none; opacity: 1; }
+.quiz-actions { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+.quiz-final { text-align: center; line-height: 2.2; margin-top: 8px; }
+#quiz-exp { min-height: 22px; }
+
 /* ---------- ریسپانسیو ---------- */
 @media (max-width: 900px) {
   .topbar { padding: 14px 18px; gap: 10px; }
@@ -699,6 +763,8 @@ footer {
   .solution .s-line { font-size: 14px; }
   .solution .s-final { font-size: 16px; }
   .proof-steps li { padding: 10px 12px; font-size: 14px; }
+  .quiz-opts { grid-template-columns: 1fr; }
+  .quiz-q { font-size: 15.5px; }
   footer { font-size: 10px; }
 }
 

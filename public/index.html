@@ -44,6 +44,10 @@
     </div>
     <div class="q-bar"><div class="q-fill" id="q-fill"></div></div>
     <p class="q-note" id="q-note">لطفاً صبر کنید، صف رو به پایانه…</p>
+    <div class="q-quiz-box">
+      <p class="q-hint">تا سایت بالا میاد، چند سؤال تیزهوشان جواب بده! 👇</p>
+      <button id="q-quiz" class="primary">🧪 شروع تست تیزهوشان</button>
+    </div>
     <button id="q-retry" class="primary hidden">🔄 تلاش دوباره</button>
   </div>
 
@@ -63,6 +67,7 @@
       <button id="proofs-btn" class="ghost">📜 اثبات‌ها</button>
       <button id="lab-btn" class="ghost">🧪 آزمایشگاه</button>
       <button id="anim-list-btn" class="ghost">🎞️ انیمیشن‌ها</button>
+      <button id="quiz-btn" class="ghost">🧠 تست تیزهوشان</button>
       <button id="admin-btn" class="ghost">🔑 پنل مدیر</button>
     </div>
   </header>
@@ -228,6 +233,28 @@
     </div>
   </div>
 
+  <!-- مودال تست تیزهوشان -->
+  <div id="quiz-modal" class="overlay hidden">
+    <div class="card glass panel">
+      <button class="close" data-close>&times;</button>
+      <h2 class="modal-title">🧠 تست تیزهوشان</h2>
+      <div class="quiz-hud">
+        <span id="quiz-progress" class="badge"></span>
+        <span id="quiz-score" class="badge"></span>
+        <span id="quiz-best" class="badge"></span>
+      </div>
+      <div class="quiz-track"><span id="quiz-bar"></span></div>
+      <div id="quiz-q" class="quiz-q"></div>
+      <div id="quiz-opts" class="quiz-opts"></div>
+      <p id="quiz-exp" class="explain hidden"></p>
+      <div class="quiz-actions">
+        <button id="quiz-next" class="primary hidden">سؤال بعدی ⏭</button>
+        <button id="quiz-restart" class="ghost">⟲ شروع دوباره</button>
+      </div>
+      <div id="quiz-final" class="quiz-final hidden"></div>
+    </div>
+  </div>
+
   <!-- راهنمای شناور ستاره (hover) -->
   <div id="star-tip" class="star-tip hidden"></div>
 
@@ -236,6 +263,7 @@
   <footer>طراحی و توسعه ✦ سایت ریاضی مدرسه</footer>
 
   <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" defer></script>
+  <script src="quiz.js" defer></script>
   <script src="app.js" defer></script>
 </body>
 </html>
