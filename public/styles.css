@@ -31,38 +31,67 @@ body {
 
 /* ---------- نوار بالا ---------- */
 .topbar {
-  position: relative;
-  z-index: 2;
+  position: sticky;
+  top: 0;
+  z-index: 4;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
   flex-wrap: wrap;
-  padding: 18px 26px;
+  padding: 14px 26px;
+  background: rgba(8, 10, 26, 0.78);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+}
+/* خط نورانی رنگی زیر هدر */
+.topbar::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent 5%, rgba(110, 168, 255, 0.6), rgba(255, 215, 106, 0.6), transparent 95%);
+  pointer-events: none;
 }
 
-.brand { display: flex; align-items: center; gap: 14px; }
+.brand { display: flex; align-items: center; gap: 13px; }
 
 .brand-mark {
-  font-size: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 15px;
+  font-size: 23px;
   color: var(--gold);
-  text-shadow: 0 0 18px var(--gold);
+  background: linear-gradient(135deg, rgba(255, 215, 106, 0.2), rgba(110, 168, 255, 0.2));
+  border: 1px solid rgba(255, 215, 106, 0.45);
+  box-shadow: 0 0 22px rgba(255, 215, 106, 0.3), inset 0 0 14px rgba(255, 255, 255, 0.08);
+  text-shadow: 0 0 14px var(--gold);
   animation: pulse 2.6s ease-in-out infinite;
+  flex-shrink: 0;
 }
 
 .brand h1 {
   margin: 0;
-  font-size: 24px;
+  font-size: 23px;
   font-weight: 900;
+  letter-spacing: 0.5px;
   background: linear-gradient(90deg, #fff, var(--gold));
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+  text-shadow: 0 0 30px rgba(255, 215, 106, 0.25);
 }
 
-.brand p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+.brand p { margin: 2px 0 0; color: var(--muted); font-size: 12.5px; }
 
-.tools { display: flex; align-items: center; gap: 10px; }
+.tools { display: flex; align-items: center; gap: 9px; }
 
 #search {
   width: 240px;
@@ -73,12 +102,32 @@ body {
   color: var(--text);
   outline: none;
   font-family: inherit;
-  transition: border-color 0.2s, width 0.3s;
+  transition: border-color 0.2s, width 0.3s, box-shadow 0.2s;
 }
-#search:focus { border-color: var(--accent); width: 300px; }
+#search:hover { border-color: rgba(255, 255, 255, 0.26); }
+#search:focus {
+  border-color: var(--accent);
+  width: 300px;
+  box-shadow: 0 0 0 4px rgba(110, 168, 255, 0.18), 0 0 18px rgba(110, 168, 255, 0.25);
+  background: rgba(255, 255, 255, 0.09);
+}
 #search::placeholder { color: var(--muted); }
 
 .count { color: var(--muted); font-size: 13px; min-width: 70px; }
+
+/* دکمه تست تیزهوشان طلایی و پررنگ‌تر از بقیه */
+#quiz-btn {
+  color: var(--gold);
+  border-color: rgba(255, 215, 106, 0.45);
+  background: rgba(255, 215, 106, 0.08);
+  font-weight: 700;
+}
+#quiz-btn:hover {
+  background: rgba(255, 215, 106, 0.17);
+  box-shadow: 0 6px 24px rgba(255, 215, 106, 0.22);
+  border-color: rgba(255, 215, 106, 0.7);
+}
+.tools button { transition: transform 0.15s, background 0.2s, box-shadow 0.2s, border-color 0.2s; }
 
 button {
   font-family: inherit;
